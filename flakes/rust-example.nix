@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:meta-introspector/nixpkgs?ref=feature/CRQ-016-nixify";
-    android-ndk-flake.url = "./android-ndk.nix"; # Rust for Android still needs NDK for linking
+    android-ndk-flake.url = "flake:./android-ndk.nix"; # Rust for Android still needs NDK for linking
   };
 
   outputs = { self, nixpkgs, android-ndk-flake }: 

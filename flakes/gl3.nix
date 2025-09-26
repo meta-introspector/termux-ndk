@@ -3,9 +3,9 @@
 
   inputs = {
     nixpkgs.url = "github:meta-introspector/nixpkgs?ref=feature/CRQ-016-nixify";
-    android-ndk-flake.url = "./android-ndk.nix";
-    cmake-flake.url = "./cmake.nix";
-    gcc-flake.url = "./gcc.nix";
+    android-ndk-flake.url = "flake:./android-ndk.nix";
+    cmake-flake.url = "flake:./cmake.nix";
+    gcc-flake.url = "flake:./gcc.nix";
   };
 
   outputs = { self, nixpkgs, android-ndk-flake, cmake-flake, gcc-flake }:

@@ -1,19 +1,10 @@
 {
-  description = "A Nix flake providing direnv";
+  pkgs
+}:
 
-  inputs = {
-    nixpkgs.url = "github:meta-introspector/nixpkgs?ref=feature/CRQ-016-nixify";
+{
+  packages.default = pkgs.direnv;
+  devShells.default = pkgs.mkShell {
+    packages = [ pkgs.direnv ];
   };
-
-  outputs = { self, nixpkgs }: 
-    let
-      system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
-    in
-    {
-      packages.${system}.default = pkgs.direnv;
-      devShells.${system}.default = pkgs.mkShell {
-        packages = [ pkgs.direnv ];
-      };
-    };
 }

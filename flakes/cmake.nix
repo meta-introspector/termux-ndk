@@ -1,19 +1,10 @@
 {
-  description = "A Nix flake providing CMake";
+  pkgs
+}:
 
-  inputs = {
-    nixpkgs.url = "github:meta-introspector/nixpkgs?ref=feature/CRQ-016-nixify";
+{
+  packages.default = pkgs.cmake;
+  devShells.default = pkgs.mkShell {
+    packages = [ pkgs.cmake ];
   };
-
-  outputs = { self, nixpkgs }: 
-    let
-      system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
-    in
-    {
-      packages.${system}.default = pkgs.cmake;
-      devShells.${system}.default = pkgs.mkShell {
-        packages = [ pkgs.cmake ];
-      };
-    };
 }
