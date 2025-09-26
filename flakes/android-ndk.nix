@@ -3,8 +3,8 @@
 }:
 
 {
-  packages.default = pkgs.android-ndk;
+  packages.default = pkgs.androidsdk; # Changed from pkgs.android-ndk
   devShells.default = pkgs.mkShell {
-    packages = [ pkgs.android-ndk ];
+    packages = [ pkgs.androidsdk ]; # Changed from pkgs.android-ndk
   };
 }

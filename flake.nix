@@ -3,46 +3,65 @@
 
   inputs = {
     nixpkgs.url = "github:meta-introspector/nixpkgs?ref=feature/CRQ-016-nixify";
-    android-ndk-flake.url = "flake:./flakes/android-ndk.nix";
-    cmake-flake.url = "flake:./flakes/cmake.nix";
-    gcc-flake.url = "flake:./flakes/gcc.nix";
-    build-script-flake.url = "flake:./flakes/build-script.nix";
-    direnv-flake.url = "flake:./flakes/direnv.nix";
-    gl2-flake.url = "flake:./flakes/gl2.nix";
-    gl3-flake.url = "flake:./flakes/gl3.nix";
-    rust-example-flake.url = "flake:./flakes/rust-example.nix";
-    gradle-flake.url = "flake:./flakes/gradle.nix";
   };
 
-  outputs = { self, nixpkgs, android-ndk-flake, cmake-flake, gcc-flake, build-script-flake, direnv-flake, gl2-flake, gl3-flake, rust-example-flake, gradle-flake, ... }@inputs:
+  outputs = { self, nixpkgs }:
     let
-      system = "x86_64-linux";
+      system = "aarch64-linux"; # Explicitly define the system based on the error message
       pkgs = nixpkgs.legacyPackages.${system};
+
+      # Import modules
+      android-ndk-module = import ./flakes/android-ndk.nix { inherit pkgs; };
+      cmake-module = import ./flakes/cmake.nix { inherit pkgs; };
+      gcc-module = import ./flakes/gcc.nix { inherit pkgs; };
+      direnv-module = import ./flakes/direnv.nix { inherit pkgs; };
+      gradle-module = import ./flakes/gradle.nix { inherit pkgs; };
+      build-script-module = import ./flakes/build-script.nix { inherit pkgs; };
+
+      # Pass dependencies to library modules
+      gl2-module = import ./flakes/gl2.nix {
+        inherit pkgs;
+        androidPkgs = android-ndk-module.packages.default;
+        cmakePkgs = cmake-module.packages.default;
+        gccPkgs = gcc-module.packages.default;
+      };
+      gl3-module = import ./flakes/gl3.nix {
+        inherit pkgs;
+        androidPkgs = android-ndk-module.packages.default;
+        cmakePkgs = cmake-module.packages.default;
+        gccPkgs = gcc-module.packages.default;
+      };
+      rust-example-module = import ./flakes/rust-example.nix {
+        inherit pkgs;
+        androidPkgs = android-ndk-module.packages.default;
+      };
+
     in
     {
       devShells.${system}.default = pkgs.mkShell {
         packages = [
-          direnv-flake.packages.${system}.default
-        ] ++ [
-          android-ndk-flake.packages.${system}.default
-          cmake-flake.packages.${system}.default
-          gcc-flake.packages.${system}.default
-          gradle-flake.packages.${system}.default
+          direnv-module.packages.default
+          android-ndk-module.packages.default
+          cmake-module.packages.default
+          gcc-module.packages.default
+          gradle-module.packages.default
         ];
       };
 
-      devShells.${system}.build = build-script-flake.devShells.${system}.default;
-      devShells.${system}.gl2 = gl2-flake.devShells.${system}.default;
-      devShells.${system}.gl3 = gl3-flake.devShells.${system}.default;
-      devShells.${system}.rust-example = rust-example-flake.devShells.${system}.default;
+      devShells.${system}.build = build-script-module.devShells.default;
+      devShells.${system}.gl2 = gl2-module.devShells.default;
+      devShells.${system}.gl3 = gl3-module.devShells.default;
+      devShells.${system}.rust-example = rust-example-module.devShells.default;
 
-      packages.${system}.android-ndk = android-ndk-flake.packages.${system}.default;
-      packages.${system}.cmake = cmake-flake.packages.${system}.default;
-      packages.${system}.gcc = gcc-flake.packages.${system}.default;
-      packages.${system}.direnv = direnv-flake.packages.${system}.default;
-      packages.${system}.gl2 = gl2-flake.packages.${system}.default;
-      packages.${system}.gl3 = gl3-flake.packages.${system}.default;
-      packages.${system}.rust-example = rust-example-flake.packages.${system}.default;
-      packages.${system}.gradle = gradle-flake.packages.${system}.default;
+      packages.${system} = { # Define the set once
+        android-ndk = android-ndk-module.packages.default;
+        cmake = cmake-module.packages.default;
+        gcc = gcc-module.packages.default;
+        direnv = direnv-module.packages.default;
+        gradle = gradle-module.packages.default;
+        gl2 = gl2-module.packages.default;
+        gl3 = gl3-module.packages.default;
+        rust-example = rust-example-module.packages.default;
+      };
     };
 }
